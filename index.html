@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>호북 (HoBook) - 고려대학교 학생 전용 중고 교재 거래 플랫폼</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Style Sheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 메인 앱 컨테이너 (GitHub Pages 웹 버전에 맞춤) -->
+  <div id="app" class="app-container">
+    
+    <!-- 1. 인증 화면 (비로그인 상태 시 표시) -->
+    <div id="auth-screen" class="auth-screen hidden">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <span class="logo-emoji">🐯</span>
+          <h1>호북</h1>
+          <p>고려대학교 학생 전용 중고 교재 장터</p>
+        </div>
+        
+        <!-- 이메일 입력 단계 -->
+        <div id="email-step" class="auth-step">
+          <label for="email-input">학교 이메일 인증</label>
+          <div class="email-input-group">
+            <input type="text" id="email-input" placeholder="portal_id" required>
+            <span class="email-domain">@korea.ac.kr</span>
+          </div>
+          <p class="auth-help">고려대학교 재학생인증을 위해 포탈 이메일이 필요합니다.</p>
+          <button id="send-code-btn" class="btn btn-primary">인증번호 전송</button>
+        </div>
+        
+        <!-- 인증코드 입력 단계 (기본 숨김) -->
+        <div id="code-step" class="auth-step hidden">
+          <label for="code-input">인증번호 4자리 입력</label>
+          <input type="text" id="code-input" placeholder="0000" maxlength="4" required>
+          <p class="auth-help text-success" id="timer-text">인증번호가 발송되었습니다. (제한시간 3:00)</p>
+          <div class="btn-group">
+            <button id="verify-code-btn" class="btn btn-primary">인증 완료</button>
+            <button id="back-to-email-btn" class="btn btn-secondary">이전으로</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 서비스 메인 화면 (로그인 후 표시) -->
+    <div id="main-layout" class="main-layout hidden">
+      <!-- 상단 네비게이션 헤더 (데스크탑 버전에서는 헤더 내 탭 버튼이 표시됨) -->
+      <header class="header">
+        <div class="header-content">
+          <div class="logo-group">
+            <div class="logo" id="nav-logo">
+              <span class="logo-icon">🐯</span>
+              <span class="logo-text">호북</span>
+            </div>
+            
+            <!-- 데스크탑 전용 탑 네비게이션 메뉴 -->
+            <nav class="header-nav">
+              <button class="nav-btn active" data-tab="home">홈</button>
+              <button class="nav-btn" data-tab="requests">구해요</button>
+              <button class="nav-btn" data-tab="map">거래 맵</button>
+              <button class="nav-btn" data-tab="chats">
+                <span>채팅</span>
+                <span class="badge hidden" id="header-chat-badge">0</span>
+              </button>
+            </nav>
+          </div>
+          
+          <div class="header-right">
+            <div class="user-profile" id="user-profile-btn">
+              <span class="user-avatar" data-lucide="user"></span>
+              <div class="user-info">
+                <span class="user-name" id="my-email-display">student@korea.ac.kr</span>
+                <span class="user-temp">🐯 <span id="my-temp-display">36.5</span>°C</span>
+              </div>
+            </div>
+            <button id="sell-btn" class="btn btn-crimson btn-icon">
+              <i data-lucide="plus"></i>
+              <span>책 판매하기</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 주 콘텐츠 영역 -->
+      <main class="content-area">
+        
+        <!-- [홈 탭] -->
+        <section id="tab-home" class="tab-content">
+          <!-- 히어로 배너 -->
+          <div class="hero-banner">
+            <div class="hero-text">
+              <h2>전공 서적, 비싸게 새 책 사지 말고<br><span class="highlight">호북</span>에서 선배들에게 물려받으세요!</h2>
+              <p>고려대 재학생들끼리 신속하고 안전하게 거래하는 교내 전용 플랫폼 (GitHub Pages 배포버전)</p>
+            </div>
+            <div class="hero-illustration">
+              <span class="illus-emoji">📚</span>
+            </div>
+          </div>
+
+          <!-- 검색 및 필터 패널 -->
+          <div class="search-filter-panel">
+            <div class="search-bar">
+              <i data-lucide="search" class="search-icon"></i>
+              <input type="text" id="search-input" placeholder="교재명, 저자, 출판사 또는 ISBN 13자리를 입력하세요">
+              <button id="search-clear-btn" class="hidden"><i data-lucide="x"></i></button>
+            </div>
+            
+            <!-- 단과대 빠른 필터 -->
+            <div class="filter-college-container">
+              <span class="filter-label">단과대 필터</span>
+              <div class="filter-scroll" id="college-filters">
+                <!-- JS에서 동적 생성 -->
+              </div>
+            </div>
+
+            <!-- 세부 학과 필터 & 정렬 -->
+            <div class="filter-detail-row">
+              <div class="select-group">
+                <select id="dept-filter" disabled>
+                  <option value="">학과 선택 (전체)</option>
+                </select>
+                <select id="condition-filter">
+                  <option value="">책 상태 (전체)</option>
+                  <option value="S">최상 (S등급)</option>
+                  <option value="A">상 (A등급)</option>
+                  <option value="B">중 (B등급)</option>
+                  <option value="C">하 (C등급)</option>
+                </select>
+              </div>
+              <div class="sort-group">
+                <select id="sort-select">
+                  <option value="latest">최신 등록순</option>
+                  <option value="price-low">낮은 가격순</option>
+                  <option value="price-high">높은 가격순</option>
+                  <option value="discount">할인율 높은순</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 도서 목록 -->
+          <div class="books-section">
+            <div class="section-header">
+              <h3>등록된 판매 도서 <span class="count-badge" id="books-count">0</span></h3>
+            </div>
+            
+            <div class="books-grid" id="books-grid">
+              <!-- JS에서 동적 카드 생성 -->
+            </div>
+            
+            <!-- 검색 결과 없음 -->
+            <div id="no-results" class="no-results hidden">
+              <i data-lucide="book-open"></i>
+              <p>검색 조건에 맞는 도서가 없습니다.</p>
+              <button id="request-shortcut-btn" class="btn btn-secondary">구해요 게시판에 글 남기기</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- [구해요 탭] -->
+        <section id="tab-requests" class="tab-content hidden">
+          <div class="requests-header-row">
+            <div>
+              <h2>이 책 구해요 🙋‍♂️</h2>
+              <p>구매하고 싶은 교재가 없다면 선배들에게 판매 요청을 남겨보세요.</p>
+            </div>
+            <button id="add-request-btn" class="btn btn-crimson btn-icon">
+              <i data-lucide="plus"></i>
+              <span>구해요 등록</span>
+            </button>
+          </div>
+
+          <div class="requests-list" id="requests-list">
+            <!-- JS에서 동적 요청글 생성 -->
+          </div>
+        </section>
+
+        <!-- [지도 탭] -->
+        <section id="tab-map" class="tab-content hidden">
+          <h2>캠퍼스 안전 거래 맵 📍</h2>
+          <p class="map-desc">호북이 권장하는 고려대학교 내 대표적이고 안전한 대면 거래 장소입니다. 거래 약속을 잡을 때 이용해 보세요.</p>
+          
+          <div class="map-layout">
+            <!-- 지도 영역 -->
+            <div class="map-view-container">
+              <div class="campus-svg-map" id="campus-svg-map">
+                <!-- SVG/HTML 기반 가상 고대 지도 렌더링 -->
+              </div>
+            </div>
+            
+            <!-- 거래 장소 목록 및 상세 설명 -->
+            <div class="map-spots-sidebar">
+              <h3>추천 거래 장소</h3>
+              <div class="spots-list" id="spots-list">
+                <!-- JS에서 동적 렌더링 -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- [채팅 탭] -->
+        <section id="tab-chats" class="tab-content hidden">
+          <h2>거래 채팅방 💬</h2>
+          <p>판매자/구매자와 협의 중인 대화방 목록입니다.</p>
+          
+          <div class="chat-layout-wrapper">
+            <!-- 채팅방 리스트 -->
+            <div class="chat-rooms-list" id="chat-rooms-list">
+              <!-- JS에서 동적 렌더링 -->
+            </div>
+            
+            <!-- 채팅창 본문 -->
+            <div class="chat-window" id="chat-window">
+              <div class="chat-placeholder" id="chat-placeholder">
+                <i data-lucide="message-square"></i>
+                <p>대화방을 선택하면 채팅을 시작할 수 있습니다.</p>
+              </div>
+              
+              <div class="chat-window-content hidden" id="chat-window-content">
+                <!-- 채팅 헤더 -->
+                <div class="chat-header">
+                  <div class="chat-opponent">
+                    <span class="chat-opponent-avatar">🐯</span>
+                    <div>
+                      <span class="chat-opponent-name" id="chat-partner-email">seller@korea.ac.kr</span>
+                      <span class="chat-opponent-temp">온도 <span id="chat-partner-temp">36.5</span>°C</span>
+                    </div>
+                  </div>
+                  <div class="chat-header-actions">
+                    <button id="chat-complete-btn" class="btn btn-sm btn-crimson">거래 완료하기</button>
+                    <button id="chat-review-btn" class="btn btn-sm btn-gold hidden">후기 작성</button>
+                  </div>
+                </div>
+
+                <!-- 거래 도서 요약 정보 -->
+                <div class="chat-book-summary" id="chat-book-summary">
+                  <!-- JS에서 동적 주입 -->
+                </div>
+
+                <!-- 메시지 로그 -->
+                <div class="chat-messages" id="chat-messages">
+                  <!-- 메시지 버블 동적 주입 -->
+                </div>
+
+                <!-- 추천 대화 템플릿 제안 -->
+                <div class="chat-suggestions" id="chat-suggestions">
+                  <!-- 버튼 형식으로 제안 주입 -->
+                </div>
+
+                <!-- 입력 폼 -->
+                <div class="chat-input-bar">
+                  <input type="text" id="chat-input" placeholder="메시지를 입력하세요...">
+                  <button id="chat-send-btn" class="btn btn-crimson"><i data-lucide="send"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- 하단 네비게이션 바 (모바일 대응 및 편리한 탭 브라우징 - 모바일 크기에서만 표시됨) -->
+      <footer class="bottom-nav">
+        <button class="nav-item active" data-tab="home">
+          <i data-lucide="home"></i>
+          <span>홈</span>
+        </button>
+        <button class="nav-item" data-tab="requests">
+          <i data-lucide="help-circle"></i>
+          <span>구해요</span>
+        </button>
+        <button class="nav-item" data-tab="map">
+          <i data-lucide="map-pin"></i>
+          <span>거래 맵</span>
+        </button>
+        <button class="nav-item" data-tab="chats">
+          <i data-lucide="message-square"></i>
+          <span class="badge hidden" id="chat-badge">0</span>
+          <span>채팅</span>
+        </button>
+      </footer>
+    </div>
+
+  </div>
+
+  <!-- [모달 1] 도서 상세 정보 모달 -->
+  <div class="modal-backdrop hidden" id="detail-modal">
+    <div class="modal-card detail-modal-card">
+      <div class="modal-header">
+        <h2>도서 상세 정보</h2>
+        <button class="modal-close" id="detail-close-btn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body" id="detail-modal-body">
+        <!-- JS 동적 렌더링 -->
+      </div>
+      <div class="modal-footer" id="detail-modal-footer">
+        <!-- 거래하기 및 찜하기 버튼 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- [모달 2] 도서 등록 모달 -->
+  <div class="modal-backdrop hidden" id="register-modal">
+    <div class="modal-card register-modal-card">
+      <div class="modal-header">
+        <h2>판매 도서 등록 🐯</h2>
+        <button class="modal-close" id="register-close-btn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="register-form" onsubmit="return false;">
+          
+          <div class="form-row">
+            <div class="form-group flex-2">
+              <label for="reg-title">도서명 *</label>
+              <input type="text" id="reg-title" placeholder="예: 경제학원론" required>
+            </div>
+            <div class="form-group flex-1">
+              <label for="reg-isbn">ISBN *</label>
+              <input type="text" id="reg-isbn" placeholder="13자리 숫자" maxlength="13" required>
+              <small class="form-hint">도서 뒷면의 ISBN 코드 13자리를 입력하세요.</small>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-author">저자 *</label>
+              <input type="text" id="reg-author" placeholder="예: 이준구, 이창용" required>
+            </div>
+            <div class="form-group">
+              <label for="reg-publisher">출판사 *</label>
+              <input type="text" id="reg-publisher" placeholder="예: 문우사" required>
+            </div>
+            <div class="form-group">
+              <label for="reg-pub-year">발행연도/쇄</label>
+              <input type="text" id="reg-pub-year" placeholder="예: 2023년 제5판">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-college">단과대학 *</label>
+              <select id="reg-college" required>
+                <option value="">선택하세요</option>
+                <!-- JS 동적 로드 -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="reg-dept">개설 학과 *</label>
+              <select id="reg-dept" required disabled>
+                <option value="">단과대를 먼저 선택하세요</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-course">개설 교과목명</label>
+              <input type="text" id="reg-course" placeholder="예: 경제학원론(1)">
+            </div>
+            <div class="form-group">
+              <label for="reg-professor">담당 교수명</label>
+              <input type="text" id="reg-professor" placeholder="예: 홍길동 교수">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-price-original">원래 가격 (정가) *</label>
+              <input type="number" id="reg-price-original" placeholder="원" required min="0">
+            </div>
+            <div class="form-group">
+              <label for="reg-price-selling">판매 희망 가격 *</label>
+              <input type="number" id="reg-price-selling" placeholder="원" required min="0">
+            </div>
+            <div class="form-group">
+              <label for="reg-condition">도서 상태 *</label>
+              <select id="reg-condition" required>
+                <option value="">선택하세요</option>
+                <option value="S">최상 (새책 수준, 필기/흠집 없음)</option>
+                <option value="A">상 (약간의 필기 있음, 겉면 깨끗)</option>
+                <option value="B">중 (연필/볼펜 필기 있음, 사용감 있음)</option>
+                <option value="C">하 (낙서 많음, 겉장 훼손/젖음 흔적)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>거래 희망 캠퍼스 장소 (중복 선택 가능) *</label>
+            <div class="checkbox-group" id="reg-spots">
+              <!-- JS 동적 주입 -->
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-description">상세 설명 (책 상태 추가 정보 등)</label>
+            <textarea id="reg-description" rows="3" placeholder="예: 2~3단원에 필기가 약간 있으나 공부하시는 데 문제 없습니다. 중앙광장에서 직거래 원해요!"></textarea>
+          </div>
+
+          <button id="register-submit-btn" class="btn btn-crimson btn-full">판매 글 등록하기</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- [모달 3] 구해요 등록 모달 -->
+  <div class="modal-backdrop hidden" id="request-modal">
+    <div class="modal-card request-modal-card">
+      <div class="modal-header">
+        <h2>교재 구매 요청 등록 🙋‍♂️</h2>
+        <button class="modal-close" id="request-close-btn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="request-form" onsubmit="return false;">
+          <div class="form-group">
+            <label for="req-title">도서명 *</label>
+            <input type="text" id="req-title" placeholder="예: 일반물리학및실험 I" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="req-author">저자</label>
+              <input type="text" id="req-author" placeholder="예: Halliday">
+            </div>
+            <div class="form-group">
+              <label for="req-professor">담당 교수명</label>
+              <input type="text" id="req-professor" placeholder="예: 김물리 교수">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="req-price">희망 구매 가격 범위 *</label>
+              <input type="text" id="req-price" placeholder="예: 15,000원 이하" required>
+            </div>
+            <div class="form-group">
+              <label for="req-dept">학과 필터</label>
+              <input type="text" id="req-dept" placeholder="예: 물리학과">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="req-notes">요청 설명</label>
+            <textarea id="req-notes" rows="3" placeholder="필기가 많아도 되니 저렴하게 구합니다. 안암역 근처 선호해요!"></textarea>
+          </div>
+          <button id="request-submit-btn" class="btn btn-crimson btn-full">요청 글 등록하기</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- [모달 4] 거래 완료 후기 작성 모달 -->
+  <div class="modal-backdrop hidden" id="review-modal">
+    <div class="modal-card review-modal-card">
+      <div class="modal-header">
+        <h2>거래 후기 작성 ✍️</h2>
+        <button class="modal-close" id="review-close-btn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p class="review-desc">상대방과의 대면 거래가 어떠셨나요? 솔직한 후기는 건강한 호북 커뮤니티를 만드는 데 큰 도움이 됩니다.</p>
+        
+        <div class="review-partner-info">
+          <span class="avatar">🐯</span>
+          <div>
+            <span class="name" id="review-partner-name">seller@korea.ac.kr</span>
+            <span class="sub">와의 거래 후기</span>
+          </div>
+        </div>
+
+        <form id="review-form" onsubmit="return false;">
+          <!-- 별점 -->
+          <div class="rating-group">
+            <label>평가 점수</label>
+            <div class="stars" id="review-stars">
+              <i data-lucide="star" data-rating="1" class="star-btn"></i>
+              <i data-lucide="star" data-rating="2" class="star-btn"></i>
+              <i data-lucide="star" data-rating="3" class="star-btn"></i>
+              <i data-lucide="star" data-rating="4" class="star-btn"></i>
+              <i data-lucide="star" data-rating="5" class="star-btn"></i>
+            </div>
+          </div>
+
+          <!-- 키워드 체크리스트 -->
+          <div class="tag-review-group">
+            <label>어떤 점이 좋으셨나요? (중복 선택)</label>
+            <div class="review-tags" id="review-tags">
+              <button type="button" class="tag-btn" data-tag="친절하고 매너가 좋아요">😊 친절하고 매너가 좋아요</button>
+              <button type="button" class="tag-btn" data-tag="시간 약속을 잘 지켜요">⏰ 시간 약속을 잘 지켜요</button>
+              <button type="button" class="tag-btn" data-tag="책 상태가 설명과 같아요">📖 책 상태가 설명과 같아요</button>
+              <button type="button" class="tag-btn" data-tag="답장이 빨라요">⚡ 답장이 빨라요</button>
+              <button type="button" class="tag-btn" data-tag="좋은 책을 싸게 주셨어요">💸 좋은 책을 싸게 주셨어요</button>
+            </div>
+          </div>
+
+          <!-- 텍스트 리뷰 -->
+          <div class="form-group">
+            <label for="review-text">상세한 리뷰 (선택사항)</label>
+            <textarea id="review-text" rows="3" placeholder="거래 소감을 가볍게 작성해 주세요. (예: 약속시간 정확하셨고 책상태 아주 좋습니다!)"></textarea>
+          </div>
+
+          <button id="review-submit-btn" class="btn btn-crimson btn-full">후기 저장 및 거래 종료</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 전역 토스트 알림 메커니즘 -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Logic Script -->
+  <script src="app.js"></script>
+</body>
+</html>
